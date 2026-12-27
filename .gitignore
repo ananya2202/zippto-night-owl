@@ -15,7 +15,6 @@ data/*.csv
 data/processed/*.csv
 data/processed/*.parquet
 data/processed/*.db
-powerbi_data/fact_orders_since_launch.csv
 
 # OS / IDE
 .DS_Store

@@ -40,7 +40,7 @@ End-to-end profitability, unit-economics, and free-delivery experiment analysis 
 ```text
 zippto-night-owl/
 ├── data/
-│   ├── README.md, questions.md, cost_sheet.json
+│   ├── questions.md, cost_sheet.json # Official definitions & cost assumptions
 │   └── processed/                    # Summary JSONs & CSVs (raw CSVs & .db gitignored)
 │       ├── unit_economics/
 │       └── experiment/
@@ -51,13 +51,11 @@ zippto-night-owl/
 │   ├── metrics.py                    # M2: unit economics & store-night allocation
 │   ├── build_db_and_sql.py           # M3: SQLite builder + SQL-vs-Pandas cross-check
 │   ├── analysis.py                   # M4: SRM, balance, Welch/z/MW tests, novelty, DiD
-│   ├── export_powerbi.py             # M5: star-schema CSV exports for Power BI
+│   ├── export_streamlit_data.py      # M5: compact exact cubes for Streamlit
 │   └── scenarios.py                  # M6: CFO counterfactuals & SLA check
-├── powerbi_data/                     # Clean star-schema CSVs ready for Power BI Desktop
 ├── dashboard/
 │   ├── app.py                        # M5: Interactive 6-tab Streamlit dashboard
-│   ├── data/                         # Exact pre-aggregated cubes (0.38 MB total)
-│   └── POWER_BI_GUIDE.md             # Optional Power BI DAX & layout guide
+│   └── data/                         # Exact pre-aggregated cubes (0.38 MB total)
 ├── reports/
 │   ├── data_quality_report.md        # M1 report
 │   ├── answer_table.md               # M3 table + full SQL queries
@@ -83,7 +81,6 @@ zippto-night-owl/
    python src/metrics.py
    python src/build_db_and_sql.py
    python src/analysis.py
-   python src/export_powerbi.py
    python src/export_streamlit_data.py
    python src/scenarios.py
    ```

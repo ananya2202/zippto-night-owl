@@ -378,7 +378,7 @@ def run_experiment_analysis() -> dict:
         users.loc[~users["has_night"], "pre_orders"].to_numpy(),
     )
 
-    # Save summary table CSV for Power BI / reporting
+    # Save user-level experiment table for reporting & dashboard exports
     users.to_parquet(OUT_DIR / "experiment_user_level.parquet", index=False)
 
     summary = {

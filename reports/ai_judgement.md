@@ -6,9 +6,9 @@ The competition permits any AI tool, provided I understand every line submitted,
 
 ## 1. Where AI Helped
 
-- **Scaffolding & boilerplate speed:** Rapidly structuring modular Python scripts (`src/cleaning.py`, `src/metrics.py`, `src/build_db_and_sql.py`, `src/analysis.py`, `src/export_powerbi.py`, `src/scenarios.py`) and clean, readable SQL queries (`sql/business_questions.sql`).
+- **Scaffolding & boilerplate speed:** Rapidly structuring modular Python scripts (`src/cleaning.py`, `src/metrics.py`, `src/build_db_and_sql.py`, `src/analysis.py`, `src/export_streamlit_data.py`, `src/scenarios.py`) and clean, readable SQL queries (`sql/business_questions.sql`).
 - **Statistical testing & reporting:** Generating clean implementations for Welch's t-test with Satterthwaite degrees of freedom, two-proportion z-tests, chi-square SRM checks, Mann–Whitney U tests, and weekly confidence intervals.
-- **BI acceleration:** Designing the Power BI star schema and generating ready-to-paste DAX measures (including the `Night Store Cost (Hour-Allocated)` pattern so fixed store costs allocate correctly under city/hour slicers).
+- **Dashboard acceleration:** Building the 6-tab Streamlit + Altair dashboard (`dashboard/app.py`) backed by compact exact pre-aggregated cubes (`dashboard/data/`), with an assertion-free fix for Altair 6's `mark_errorbar(thickness=2)` API caught during automated testing (`AppTest`).
 
 ---
 
