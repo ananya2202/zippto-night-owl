@@ -30,7 +30,7 @@ End-to-end profitability, unit-economics, and free-delivery experiment analysis 
 | **M3** | 12 Business Questions (SQL + Pandas verified) | Done | [`sql/business_questions.sql`](sql/business_questions.sql) · [`reports/answer_table.md`](reports/answer_table.md) |
 | **M4** | Free-Delivery Experiment Analysis | Done | [`src/analysis.py`](src/analysis.py) · [`reports/experiment_report.md`](reports/experiment_report.md) |
 | **M5** | Interactive Dashboard (Streamlit, 6 tabs) | Done | [`dashboard/app.py`](dashboard/app.py) · [`dashboard/data/`](dashboard/data/) (0.38 MB) |
-| **M6** | 1-Page CFO Memo | Done | [`reports/cfo_memo.md`](reports/cfo_memo.md) · [`reports/cfo_memo.html`](reports/cfo_memo.html) |
+| **M6** | 1-Page CFO Memo | Done | [`reports/cfo_memo.md`](reports/cfo_memo.md) |
 | **M7** | AI Judgement Report | Done | [`reports/ai_judgement.md`](reports/ai_judgement.md) |
 
 ---
@@ -60,7 +60,7 @@ zippto-night-owl/
 │   ├── data_quality_report.md        # M1 report
 │   ├── answer_table.md               # M3 table + full SQL queries
 │   ├── experiment_report.md          # M4 statistical report
-│   ├── cfo_memo.md / cfo_memo.html   # M6 1-page memo (print HTML to PDF)
+│   ├── cfo_memo.md                   # M6 1-page CFO memo
 │   └── ai_judgement.md               # M7 report
 ├── requirements.txt
 └── .gitignore
@@ -89,4 +89,3 @@ zippto-night-owl/
    streamlit run dashboard/app.py
    ```
    *(Deploy live on https://share.streamlit.io → Repo: `ananya2202/zippto-night-owl`, Branch: `main`, Main file path: `dashboard/app.py`.)*
-5. **Export CFO Memo PDF:** Open `reports/cfo_memo.html` in Chrome/Edge → `Ctrl+P` → **Save as PDF** (1 page A4).
