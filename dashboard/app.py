@@ -20,7 +20,6 @@ import streamlit as st
 
 st.set_page_config(
     page_title="Zippto Night Owl Analytics",
-    page_icon="🦉",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -41,37 +40,56 @@ COLORS = {
 st.markdown(
     """
     <style>
-    .block-container { padding-top: 1.4rem; padding-bottom: 2rem; }
+    .block-container { padding-top: 1.15rem; padding-bottom: 2rem; max-width: 1380px; }
     .hero-box {
         background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 100%);
         color: #f8fafc;
-        padding: 1.15rem 1.4rem;
-        border-radius: 12px;
-        margin-bottom: 1rem;
+        padding: 1.25rem 1.6rem;
+        border-radius: 10px;
+        margin-bottom: 1.1rem;
+        border: 1px solid #1e293b;
     }
-    .hero-box h1 { margin: 0; font-size: 1.7rem; font-weight: 800; letter-spacing: -0.3px; }
-    .hero-box p { margin: 0.25rem 0 0 0; font-size: 0.92rem; color: #cbd5e1; }
+    .hero-eyebrow {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 1.1px;
+        color: #93c5fd;
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+    }
+    .hero-box h1 { margin: 0; font-size: 1.65rem; font-weight: 700; letter-spacing: -0.35px; }
+    .hero-box p { margin: 0.3rem 0 0 0; font-size: 0.9rem; color: #cbd5e1; }
     .kpi-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 10px;
+        border-top: 3px solid #cbd5e1;
+        border-radius: 8px;
         padding: 0.85rem 1rem;
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        margin-bottom: 0.5rem;
+        margin-bottom: 0.6rem;
     }
-    .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.45px; color: #64748b; font-weight: 600; }
-    .kpi-val { font-size: 1.45rem; font-weight: 800; color: #0f172a; margin-top: 0.15rem; }
+    .kpi-card.tone-red { border-top-color: #dc2626; }
+    .kpi-card.tone-green { border-top-color: #059669; }
+    .kpi-label { font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.55px; color: #64748b; font-weight: 700; }
+    .kpi-val { font-size: 1.4rem; font-weight: 800; color: #0f172a; margin-top: 0.2rem; letter-spacing: -0.3px; }
     .kpi-val.red { color: #b91c1c; }
     .kpi-val.green { color: #047857; }
-    .kpi-sub { font-size: 0.76rem; color: #475569; margin-top: 0.15rem; }
+    .kpi-sub { font-size: 0.74rem; color: #64748b; margin-top: 0.2rem; }
     .insight-banner {
-        background: #eff6ff;
-        border-left: 4px solid #1d4ed8;
-        padding: 0.75rem 1rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 3.5px solid #1e3a8a;
+        padding: 0.8rem 1.05rem;
         border-radius: 0 8px 8px 0;
-        margin: 0.5rem 0 1rem 0;
-        font-size: 0.9rem;
+        margin: 0.55rem 0 1.1rem 0;
+        font-size: 0.88rem;
         color: #1e293b;
+        line-height: 1.45;
+    }
+    div[data-testid="stTabs"] button[role="tab"] {
+        font-size: 0.86rem;
+        font-weight: 600;
+        padding: 0.5rem 0.9rem;
     }
     </style>
     """,
@@ -90,10 +108,11 @@ def fmt_inr(val: float, decimals: int = 0) -> str:
 
 
 def kpi_card(label: str, value: str, sub: str = "", tone: str = "") -> str:
+    card_cls = f"kpi-card tone-{tone}" if tone else "kpi-card"
     cls = f"kpi-val {tone}".strip()
     sub_html = f'<div class="kpi-sub">{sub}</div>' if sub else ""
     return (
-        f'<div class="kpi-card">'
+        f'<div class="{card_cls}">'
         f'<div class="kpi-label">{label}</div>'
         f'<div class="{cls}">{value}</div>'
         f"{sub_html}"
@@ -207,7 +226,8 @@ def main() -> None:
     st.markdown(
         """
         <div class="hero-box">
-            <h1>🦉 Zippto Night Owl — Executive Analytics Dashboard</h1>
+            <div class="hero-eyebrow">Zippto Analytics · Round 2 Review</div>
+            <h1>Zippto Night Owl — Executive Dashboard</h1>
             <p>Midnight–4 AM Delivery Profitability, Unit Economics &amp; Free-Delivery Experiment · Weeks 9–16 (28 Sep – 22 Nov 2026)</p>
         </div>
         """,
@@ -215,7 +235,7 @@ def main() -> None:
     )
 
     # Sidebar global slicers
-    st.sidebar.header("🎛️ Global Filters")
+    st.sidebar.header("Filters")
     all_cities = sorted(cube["city"].unique().tolist())
     all_weeks = sorted(cube["week_num"].unique().tolist())
     all_bands = [
@@ -304,12 +324,12 @@ def main() -> None:
 
     # Tabs (4 Core Dashboard Pages + CFO Scenarios + Ask the Data)
     tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
-        "📊 Executive Overview",
-        "🌙 Night vs Day & Hours",
-        "🏙️ City & Store Drill-Down",
-        "🧪 Free-Delivery Experiment",
-        "💡 CFO Scenarios & Decision",
-        "💬 Ask the Data (Q1–Q12)",
+        "Executive Overview",
+        "Night vs Day & Hours",
+        "City & Store Drill-Down",
+        "Free-Delivery Experiment",
+        "CFO Scenarios",
+        "Ask the Data (Q1–Q12)",
     ])
 
     # =========================================================================
