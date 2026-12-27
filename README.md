@@ -1,4 +1,4 @@
-# Zippto Night Owl — Round 2 Data Analyst Build
+# Zippto Night Owl
 
 End-to-end profitability, unit-economics, and free-delivery experiment analysis for Zippto's midnight–4 AM grocery delivery launch (4 cities, 16 weeks of data, 340,249 raw order rows).
 
@@ -8,7 +8,7 @@ End-to-end profitability, unit-economics, and free-delivery experiment analysis 
 
 - **GitHub Repository:** https://github.com/ananya2202/zippto-night-owl
 - **Live Dashboard (Streamlit Community Cloud):** https://zippto-night-owl-exmdr7yv2lcjxjqrbs899k.streamlit.app/
-- **Final Report / CFO Memo (Google Doc / PDF):** *(paste public link here)*
+
 
 ---
 
