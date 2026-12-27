@@ -1,0 +1,73 @@
+{
+  "raw_rows": 340249,
+  "raw_status_counts": {
+    "DELIVERED": 321328,
+    "REFUNDED": 10128,
+    "CANCELLED": 8793
+  },
+  "raw_city_counts": {
+    "Bengaluru": 80300,
+    "Mumbai": 72839,
+    "Gurugram": 42640,
+    "Hyderabad": 42111,
+    "Bombay": 15687,
+    "mumbai": 15577,
+    "bengaluru ": 11624,
+    "Bangalore": 11578,
+    "BLR": 11501,
+    "Gurgaon": 9228,
+    "gurugram": 9088,
+    "hyderabad ": 9041,
+    "Hyd": 9035
+  },
+  "utc_rows_raw": 102224,
+  "ist_rows_raw": 238025,
+  "exact_row_duplicates": 1133,
+  "duplicate_order_ids_removed_dedupe_first": 3702,
+  "duplicate_order_ids_in_test": 17,
+  "duplicate_order_ids_in_nontest": 3685,
+  "duplicate_groups_count": 3702,
+  "duplicate_groups_differing_city": 1794,
+  "duplicate_groups_differing_source_system": 1547,
+  "duplicate_breakdown_by_status": {
+    "CANCELLED": 102,
+    "DELIVERED": 3477,
+    "REFUNDED": 123
+  },
+  "city_rows_standardized": 102359,
+  "city_vs_store_mismatch_after_fix": 0,
+  "rows_after_dedupe": 336547,
+  "test_rows_raw": 917,
+  "test_orders_removed_after_dedupe": 900,
+  "rows_after_test_removal": 335647,
+  "clean_status_counts": {
+    "DELIVERED": 316981,
+    "CANCELLED": 8661,
+    "REFUNDED": 10005
+  },
+  "delivered_pre_launch": 143255,
+  "delivered_since_launch": 173726,
+  "delivered_since_launch_night": 29343,
+  "delivered_since_launch_day": 144383,
+  "date_range_delivered_min": "2026-08-03",
+  "date_range_delivered_max": "2026-11-22",
+  "unique_dates_since_launch": 56,
+  "multi_refund_orders": 0,
+  "full_refunds": 66,
+  "partial_refunds": 9939,
+  "refund_exceeds_gmv": 0,
+  "refunds_diff_night_flag_vs_order": 4303,
+  "refunds_diff_week_vs_order": 586,
+  "refunds_on_2026_11_23": 36,
+  "neg_gmv_delivered": 0,
+  "discount_gt_gmv": 0,
+  "neg_delivery_fee": 0,
+  "pre_launch_night_orders": 0,
+  "post_launch_night_non_enabled_stores": 0,
+  "clean_city_counts_delivered": {
+    "Bengaluru": 107135,
+    "Mumbai": 97030,
+    "Gurugram": 56772,
+    "Hyderabad": 56044
+  }
+}

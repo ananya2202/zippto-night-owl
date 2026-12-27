@@ -1,0 +1,53 @@
+{
+  "post_launch_dates_count": 56,
+  "night_enabled_stores": 16,
+  "total_store_nights": 896,
+  "zero_order_store_nights": 0,
+  "total_night_store_cost_inr": 2060800.0,
+  "night_vs_day": [
+    {
+      "segment": "Night",
+      "orders": 29343,
+      "gmv": 13940154.26,
+      "discount": 318078.94,
+      "delivery_fee": 339725.0,
+      "refund_amount": 378998.28,
+      "net_gmv": 13561155.98,
+      "net_revenue": 3336581.57,
+      "rider_cost": 1701894.0,
+      "packaging_cost": 205401.0,
+      "night_store_cost": 2060800.0,
+      "cm_before_store_total": 1429286.57,
+      "cm_before_store_per_order": 48.71,
+      "cm_total": -631513.43,
+      "cm_per_order": -21.52,
+      "cm_per_order_refund_margin_adj": -24.36,
+      "cm_per_order_full_refund_adj": -34.44,
+      "aov": 475.08,
+      "on_time_pct": 80.31,
+      "refund_rate_pct": 2.72
+    },
+    {
+      "segment": "Day",
+      "orders": 144383,
+      "gmv": 83063651.18,
+      "discount": 1693106.82,
+      "delivery_fee": 2165745.0,
+      "refund_amount": 1503782.75,
+      "net_gmv": 81559868.43,
+      "net_revenue": 20067264.76,
+      "rider_cost": 5026270.0,
+      "packaging_cost": 1010681.0,
+      "night_store_cost": 0.0,
+      "cm_before_store_total": 14030313.76,
+      "cm_before_store_per_order": 97.17,
+      "cm_total": 14030313.76,
+      "cm_per_order": 97.17,
+      "cm_per_order_refund_margin_adj": 94.88,
+      "cm_per_order_full_refund_adj": 86.76,
+      "aov": 575.3,
+      "on_time_pct": 66.58,
+      "refund_rate_pct": 1.81
+    }
+  ]
+}
