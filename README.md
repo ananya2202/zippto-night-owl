@@ -7,8 +7,8 @@ End-to-end profitability, unit-economics, and free-delivery experiment analysis 
 ## Live Submission Links
 
 - **GitHub Repository:** https://github.com/ananya2202/zippto-night-owl
-- **Live Dashboard (Streamlit Community Cloud):** *(deploy `dashboard/app.py` via https://share.streamlit.io and paste public link here)*
-- **Final Report / CFO Memo (PDF):** *(export `reports/cfo_memo.html` → `reports/cfo_memo.pdf` and paste link here)*
+- **Live Dashboard (Streamlit Community Cloud):** https://zippto-night-owl-exmdr7yv2lcjxjqrbs899k.streamlit.app/
+- **Final Report / CFO Memo (Google Doc / PDF):** *(paste public link here)*
 
 ---
 
