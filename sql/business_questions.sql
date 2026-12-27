@@ -4,7 +4,6 @@ SELECT
     COUNT(*) AS delivered_orders_all_16_weeks
 FROM orders_delivered_clean;
 
-
 -- Q2: What is the net GMV (GMV minus refunds) by city since launch? Rank the cities.
 -- [Q2]
 SELECT
@@ -19,7 +18,6 @@ WHERE is_since_launch = 1
 GROUP BY city
 ORDER BY net_gmv DESC;
 
-
 -- Q3: What share of orders since launch are night orders (%)?
 -- [Q3]
 SELECT
@@ -32,7 +30,6 @@ SELECT
 FROM orders_delivered_clean
 WHERE is_since_launch = 1;
 
-
 -- Q4: What is the average order value (GMV) of night orders and of day orders since launch?
 -- [Q4]
 SELECT
@@ -44,7 +41,6 @@ FROM orders_delivered_clean
 WHERE is_since_launch = 1
 GROUP BY is_night
 ORDER BY is_night DESC;
-
 
 -- Q5: What is the on-time % (delivered within the promised minutes) for night and for day orders since launch?
 -- [Q5]
@@ -60,7 +56,6 @@ FROM orders_delivered_clean
 WHERE is_since_launch = 1
 GROUP BY is_night
 ORDER BY is_night DESC;
-
 
 -- Q6: What is the contribution margin per order for night and for day orders since launch
 --     (net revenue after discounts, minus rider cost, packaging and night store cost,
@@ -79,7 +74,6 @@ WITH order_economics AS (
     WHERE o.is_since_launch = 1
 ),
 total_night_store_cost AS (
-    -- Every (night-enabled store x post-launch date), including zero-order store-nights
     SELECT
         COUNT(*) * 2300.0 AS fixed_night_store_cost,
         COUNT(*) AS store_nights
@@ -109,7 +103,6 @@ CROSS JOIN total_night_store_cost tsc
 GROUP BY oe.is_night, tsc.fixed_night_store_cost
 ORDER BY oe.is_night DESC;
 
-
 -- Q7: Which city has the most negative contribution margin per night order?
 -- [Q7]
 WITH city_night_orders AS (
@@ -127,7 +120,6 @@ WITH city_night_orders AS (
     GROUP BY o.city
 ),
 city_store_nights AS (
-    -- Complete grid ensures zero-order store-nights are included per city
     SELECT
         city,
         COUNT(*) AS store_nights,
@@ -146,7 +138,6 @@ FROM city_night_orders cno
 INNER JOIN city_store_nights csn
     ON cno.city = csn.city
 ORDER BY cm_per_night_order ASC;
-
 
 -- Q8: What is the night repeat rate: of customers with at least one night order since launch,
 --     what % placed 2 or more?
@@ -169,7 +160,6 @@ SELECT
     ) AS night_repeat_rate_pct
 FROM customer_night_counts;
 
-
 -- Q9: What is the refund rate (refunded GMV as % of GMV) for night and for day orders since launch?
 -- [Q9]
 SELECT
@@ -181,7 +171,6 @@ FROM orders_delivered_clean
 WHERE is_since_launch = 1
 GROUP BY is_night
 ORDER BY is_night DESC;
-
 
 -- Q10: How many duplicate order rows did you remove?
 --      (Deduplicating by order_id after city & timestamp normalization removes 3,702 rows:
@@ -195,7 +184,6 @@ SELECT
         - COUNT(DISTINCT CASE WHEN is_test = 0 THEN order_id END) AS non_test_duplicate_rows_removed
 FROM orders_raw;
 
-
 -- Q11: How many raw rows have timestamps stamped in UTC?
 -- [Q11]
 SELECT
@@ -205,7 +193,6 @@ SELECT
 FROM orders_raw
 WHERE source_system = 'legacy_pos'
    OR created_at LIKE '%Z';
-
 
 -- Q12: Experiment: how many night orders per assigned user did the free-delivery group
 --      and the control group place since launch, and what is the % lift?

@@ -28,13 +28,11 @@ RAW_DIR = ROOT / "data"
 PROC_DIR = RAW_DIR / "processed"
 OUT_DIR = PROC_DIR / "unit_economics"
 
-
 def load_cost_config() -> tuple[dict, pd.DataFrame]:
     with open(RAW_DIR / "cost_sheet.json", "r", encoding="utf-8") as f:
         cost_sheet = json.load(f)
     rider_costs = pd.read_csv(RAW_DIR / "cost_rider_by_hour.csv")
     return cost_sheet, rider_costs
-
 
 def compute_unit_economics() -> dict:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -46,7 +44,6 @@ def compute_unit_economics() -> dict:
     pkg_cost = float(cost_sheet["packaging_cost_per_order"])
     store_cost_per_night = float(cost_sheet["night_store_cost_per_store_per_night_inr"])
 
-    # Join rider cost by IST hour
     orders = orders.merge(
         rider_costs.rename(columns={"hour": "hour_ist", "rider_cost_per_order": "rider_cost"}),
         on="hour_ist",
@@ -55,12 +52,10 @@ def compute_unit_economics() -> dict:
     )
     assert orders["rider_cost"].notna().all(), "Missing rider cost for some hour_ist."
 
-    # Order-level unit economics (exact cost_sheet.json spec)
     orders["net_revenue"] = gm_rate * (orders["gmv"] - orders["discount"]) + orders["delivery_fee"]
     orders["packaging_cost"] = pkg_cost
     orders["cm_before_store"] = orders["net_revenue"] - orders["rider_cost"] - orders["packaging_cost"]
 
-    # Refund-adjusted sensitivity (two views: margin-on-goods lost vs full refund absorbed)
     orders["net_revenue_post_refund_margin"] = (
         gm_rate * (orders["gmv"] - orders["discount"] - orders["refund_amount"])
         + orders["delivery_fee"]
@@ -72,7 +67,6 @@ def compute_unit_economics() -> dict:
         orders["cm_before_store"] - orders["refund_amount"]
     )
 
-    # Filter to since launch (Week 9 - Week 16)
     sl = orders.loc[orders["is_since_launch"]].copy()
     sl_dates = sorted(sl["order_date_ist"].unique())
     night_stores = stores.loc[stores["night_enabled"], ["store_id", "city"]].copy()
@@ -124,19 +118,15 @@ def compute_unit_economics() -> dict:
     )
     orders["cm_order_alloc"] = orders["cm_before_store"] - orders["night_store_cost_alloc"]
 
-    # Re-slice since launch with allocated costs attached
     sl = orders.loc[orders["is_since_launch"]].copy()
 
-    # Save enriched order-level table & store-night grid
     orders.to_parquet(PROC_DIR / "orders_delivered_enriched.parquet", index=False)
     store_night.to_csv(OUT_DIR / "store_night_economics.csv", index=False)
 
-    # Total fixed night store cost (including zero-order nights)
     total_store_nights = len(store_night)
     zero_order_nights = int(store_night["is_zero_order_night"].sum())
     total_night_store_cost = float(store_night["store_night_fixed_cost"].sum())
 
-    # 1. Night vs Day summary (exact full store-night cost included for Night)
     nd_rows = []
     for is_night_val, label in [(True, "Night"), (False, "Day")]:
         sub = sl.loc[sl["is_night"] == is_night_val]
@@ -170,7 +160,6 @@ def compute_unit_economics() -> dict:
     nd_df = pd.DataFrame(nd_rows)
     nd_df.to_csv(OUT_DIR / "night_vs_day_economics.csv", index=False)
 
-    # 2. City x Night/Day summary (including ALL zero-order store-nights per city!)
     city_store_cost = (
         store_night.groupby("city", as_index=False)
         .agg(
@@ -214,7 +203,6 @@ def compute_unit_economics() -> dict:
     city_nd = city_nd.sort_values(["segment", "cm_per_order"]).drop(columns=["is_night"])
     city_nd.to_csv(OUT_DIR / "city_unit_economics.csv", index=False)
 
-    # 3. Hourly (0-23 IST) unit economics since launch
     # Spread each night store's 2300/night evenly across the 4 night hours (575/store/hr)
     hourly_fixed_night_cost = total_night_store_cost / 4.0
     hourly = (
@@ -243,7 +231,6 @@ def compute_unit_economics() -> dict:
     hourly["refund_rate_pct"] = hourly["refund_amount"] / hourly["gmv"] * 100
     hourly.to_csv(OUT_DIR / "hourly_unit_economics.csv", index=False)
 
-    # 4. Hour-band unit economics since launch
     hb = (
         hourly.groupby(["hour_band", "is_night"], as_index=False)
         .agg(
@@ -267,7 +254,6 @@ def compute_unit_economics() -> dict:
     hb["refund_rate_pct"] = hb["refund_amount"] / hb["gmv"] * 100
     hb.to_csv(OUT_DIR / "hour_band_unit_economics.csv", index=False)
 
-    # 5. Store-level night summary
     store_summary = (
         store_night.groupby(["store_id", "city"], as_index=False)
         .agg(
@@ -286,7 +272,6 @@ def compute_unit_economics() -> dict:
     store_summary = store_summary.sort_values("cm_per_order")
     store_summary.to_csv(OUT_DIR / "store_night_summary.csv", index=False)
 
-    # Print key tables for review
     print("=== STORE-NIGHT COVERAGE ===")
     print(f"Post-launch dates: {len(sl_dates)} ({sl_dates[0]} to {sl_dates[-1]})")
     print(f"Night-enabled stores: {len(night_stores)}")
@@ -330,7 +315,6 @@ def compute_unit_economics() -> dict:
         "cm_per_order", "night_cm_total"
     ]].round(2).to_string(index=False))
 
-    # Break-even orders per store-night check
     summary = {
         "post_launch_dates_count": len(sl_dates),
         "night_enabled_stores": len(night_stores),
@@ -342,7 +326,6 @@ def compute_unit_economics() -> dict:
     with open(OUT_DIR / "unit_economics_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     return summary
-
 
 if __name__ == "__main__":
     compute_unit_economics()

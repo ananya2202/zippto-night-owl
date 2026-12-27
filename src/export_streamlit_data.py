@@ -20,7 +20,6 @@ RAW_DIR = ROOT / "data"
 PROC_DIR = RAW_DIR / "processed"
 OUT_DIR = ROOT / "dashboard" / "data"
 
-
 def export_streamlit_cubes() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -35,7 +34,6 @@ def export_streamlit_cubes() -> None:
 
     sl = orders.loc[orders["is_since_launch"]].copy()
 
-    # Helper hour band label
     def hour_band(h: int) -> str:
         if h <= 3:
             return "00-03 Night"
@@ -52,7 +50,6 @@ def export_streamlit_cubes() -> None:
     sl["hour_band"] = sl["hour_ist"].map(hour_band)
     sl["segment"] = sl["is_night"].map({True: "Night", False: "Day"})
 
-    # 1. Exact multidimensional cube: city x week_num x hour_ist x experiment_group
     cube = (
         sl.groupby(
             ["city", "week_num", "hour_ist", "hour_band", "is_night", "segment", "experiment_group"],
@@ -78,7 +75,6 @@ def export_streamlit_cubes() -> None:
     cube["is_night"] = cube["is_night"].astype(int)
     cube.to_csv(OUT_DIR / "agg_orders_cube.csv", index=False)
 
-    # 2. Exact store x week_num night-enabled summary (896 store-nights rolled up by week!)
     sn_week = (
         store_night.groupby(["store_id", "city", "week_num"], as_index=False)
         .agg(
@@ -89,7 +85,6 @@ def export_streamlit_cubes() -> None:
     )
     sn_week.to_csv(OUT_DIR / "agg_store_nights_week.csv", index=False)
 
-    # 3. Exact night store x week x hour x experiment_group orders for drill-down!
     night_store_cube = (
         sl.loc[sl["is_night"]]
         .groupby(["store_id", "city", "week_num", "hour_ist", "experiment_group"], as_index=False)
@@ -106,13 +101,11 @@ def export_streamlit_cubes() -> None:
     )
     night_store_cube.to_csv(OUT_DIR / "agg_night_store_cube.csv", index=False)
 
-    # 4. Exact night buyers (for exact repeat rate & conversion under City / Group filters!)
     night_buyers = (
         sl.loc[sl["is_night"]]
         .groupby(["customer_id", "city", "experiment_group"], as_index=False)
         .agg(night_orders=("order_id", "count"))
     )
-    # Compact anonymised bucket table (no customer_ids needed on cloud!)
     nb_bucket = (
         night_buyers.assign(is_repeat=(night_buyers["night_orders"] >= 2).astype(int))
         .groupby(["city", "experiment_group"], as_index=False)
@@ -124,7 +117,6 @@ def export_streamlit_cubes() -> None:
     )
     nb_bucket.to_csv(OUT_DIR / "agg_night_buyers.csv", index=False)
 
-    # 5. Daily trend cube (date x city x segment x experiment_group)
     daily_cube = (
         sl.groupby(["order_date_ist", "week_num", "city", "segment", "experiment_group"], as_index=False)
         .agg(
@@ -137,7 +129,6 @@ def export_streamlit_cubes() -> None:
     )
     daily_cube.to_csv(OUT_DIR / "agg_daily_cube.csv", index=False)
 
-    # 6. Assigned users by city x experiment_group
     cust_exp = customers.merge(experiment, on="customer_id", how="inner")
     dim_exp_users = (
         cust_exp.groupby(["city", "experiment_group"], as_index=False)
@@ -145,13 +136,11 @@ def export_streamlit_cubes() -> None:
     )
     dim_exp_users.to_csv(OUT_DIR / "dim_exp_users.csv", index=False)
 
-    # 7. Copy pre-computed verified summary tables
     weekly_exp.to_csv(OUT_DIR / "weekly_experiment.csv", index=False)
     city_exp.to_csv(OUT_DIR / "city_experiment.csv", index=False)
     scenarios.to_csv(OUT_DIR / "cfo_scenarios.csv", index=False)
     city_cf.to_csv(OUT_DIR / "city_counterfactual_25fee.csv", index=False)
 
-    # 8. Copy compact JSON summaries for Ask-the-Data & Q1-Q12 tab
     for src_name, dst_name in [
         ("cleaning_summary.json", "cleaning_summary.json"),
         ("sql_answers.json", "sql_answers.json"),
@@ -159,7 +148,6 @@ def export_streamlit_cubes() -> None:
     ]:
         shutil.copy2(PROC_DIR / src_name, OUT_DIR / dst_name)
 
-    # 9. Verify exact totals match
     assert int(cube["orders"].sum()) == 173726
     assert int(cube.loc[cube["is_night"] == 1, "orders"].sum()) == 29343
     assert int(sn_week["store_nights"].sum()) == 896
@@ -169,7 +157,6 @@ def export_streamlit_cubes() -> None:
     print(f"Exported Streamlit cubes to {OUT_DIR} (total: {total_bytes / 1024:.1f} KB)")
     for p in sorted(OUT_DIR.iterdir()):
         print(f"  {p.name:35s} {p.stat().st_size / 1024:7.1f} KB")
-
 
 if __name__ == "__main__":
     export_streamlit_cubes()

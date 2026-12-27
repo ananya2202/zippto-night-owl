@@ -16,17 +16,14 @@ from pathlib import Path
 
 import pandas as pd
 
-# Project paths
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data"
 OUT_DIR = RAW_DIR / "processed"
 
-# Official definitions from data/questions.md
 LAUNCH_DATE_IST = pd.Timestamp("2026-09-28 00:00:00", tz="Asia/Kolkata")
 ANALYSIS_START_IST = pd.Timestamp("2026-08-03 00:00:00", tz="Asia/Kolkata")
 NIGHT_HOURS = {0, 1, 2, 3}  # 00:00 to 03:59:59 IST
 
-# Canonical city mapping (after .strip().lower())
 CITY_MAP = {
     "bengaluru": "Bengaluru",
     "bangalore": "Bengaluru",
@@ -38,7 +35,6 @@ CITY_MAP = {
     "hyderabad": "Hyderabad",
     "hyd": "Hyderabad",
 }
-
 
 def assign_hour_band(hour: int) -> str:
     """Group IST hour (0-23) into business-friendly hour bands."""
@@ -53,7 +49,6 @@ def assign_hour_band(hour: int) -> str:
     if 17 <= hour <= 21:
         return "17-21 Evening"
     return "22-23 Late Evening"
-
 
 def convert_timestamps_to_ist(df: pd.DataFrame) -> tuple[pd.Series, int]:
     """
@@ -80,7 +75,6 @@ def convert_timestamps_to_ist(df: pd.DataFrame) -> tuple[pd.Series, int]:
     assert ts_ist.notna().all(), "Null timestamps found after conversion."
     return ts_ist, utc_count
 
-
 def standardize_city(series: pd.Series) -> tuple[pd.Series, int]:
     """Map raw city spellings (case/whitespace/aliases) to 4 canonical cities."""
     normalized = series.astype(str).str.strip().str.lower()
@@ -89,7 +83,6 @@ def standardize_city(series: pd.Series) -> tuple[pd.Series, int]:
     assert not unmapped, f"Unmapped city values found: {unmapped}"
     affected_rows = int((series != canonical).sum())
     return canonical, affected_rows
-
 
 def verify_duplicate_consistency(df: pd.DataFrame) -> int:
     """
@@ -120,11 +113,9 @@ def verify_duplicate_consistency(df: pd.DataFrame) -> int:
     )
     return int(dups["order_id"].nunique())
 
-
 def run_cleaning() -> dict:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 1. Load raw tables
     orders_raw = pd.read_csv(RAW_DIR / "orders.csv")
     customers = pd.read_csv(RAW_DIR / "customers.csv")
     stores = pd.read_csv(RAW_DIR / "stores.csv")
@@ -144,26 +135,22 @@ def run_cleaning() -> dict:
         orders_raw.loc[~orders_raw["is_test"]].duplicated(subset=["order_id"]).sum()
     )
 
-    # 2. Check test-order flags agree
     test_id_flag = orders_raw["order_id"].str.startswith("T")
     test_cust_flag = orders_raw["customer_id"] == "C_TEST_QA"
     assert (orders_raw["is_test"] == test_id_flag).all()
     assert (orders_raw["is_test"] == test_cust_flag).all()
 
-    # 3. Standardize city spellings and timestamps BEFORE deduplicating
     df = orders_raw.copy()
     df["city_raw"] = df["city"]
     df["city_clean"], city_rows_changed = standardize_city(df["city"])
     df["created_at_ist"], utc_rows_raw = convert_timestamps_to_ist(df)
 
-    # 4. Verify logical duplicates agree on every business column, then deduplicate
     dup_groups_count = verify_duplicate_consistency(df)
     dup_breakdown_by_status = (
         df.groupby("status")["order_id"]
         .apply(lambda s: int(s.duplicated().sum()))
         .to_dict()
     )
-    # Track how many duplicates differed in city / source_system / exact equality
     dup_all_rows = df.loc[df.duplicated(subset=["order_id"], keep=False)]
     diff_city_groups = int(
         (dup_all_rows.groupby("order_id")["city_raw"].nunique() > 1).sum()
@@ -183,12 +170,10 @@ def run_cleaning() -> dict:
     rows_after_dedupe = len(df)
     duplicates_removed = raw_rows - rows_after_dedupe
 
-    # 5. Remove test orders
     test_orders_removed_unique = int(df["is_test"].sum())
     df = df.loc[~df["is_test"]].copy()
     rows_after_test_removal = len(df)
 
-    # 6. Verify dimension joins and city consistency vs stores table
     df = df.merge(
         stores[["store_id", "city", "night_enabled"]].rename(
             columns={"city": "store_city"}
@@ -207,7 +192,6 @@ def run_cleaning() -> dict:
     )
     assert df["rider_id"].isin(riders["rider_id"]).all(), "Orphan rider_id found."
 
-    # 7. Enrich with clean IST calendar features
     df["city"] = df["city_clean"]
     df = df.drop(columns=["city_clean", "store_city"])
     df["order_date_ist"] = df["created_at_ist"].dt.strftime("%Y-%m-%d")
@@ -220,12 +204,10 @@ def run_cleaning() -> dict:
     ).astype(int)
     df["created_at_ist_str"] = df["created_at_ist"].dt.strftime("%Y-%m-%d %H:%M:%S")
 
-    # 8. Separate DELIVERED, CANCELLED, REFUNDED
     delivered = df.loc[df["status"] == "DELIVERED"].copy()
     cancelled = df.loc[df["status"] == "CANCELLED"].copy()
     refunds = df.loc[df["status"] == "REFUNDED"].copy()
 
-    # Refund linkage diagnostics
     assert refunds["order_id"].str.endswith("-R").all(), (
         "Refund row without '-R' suffix found."
     )
@@ -237,7 +219,6 @@ def run_cleaning() -> dict:
     )
     multi_refund_orders = int(refunds["base_order_id"].duplicated().sum())
 
-    # Aggregate refunds per base_order_id (safe even if partial/multiple refunds existed)
     refund_agg = (
         refunds.groupby("base_order_id", as_index=False)
         .agg(
@@ -248,14 +229,12 @@ def run_cleaning() -> dict:
         .rename(columns={"base_order_id": "order_id"})
     )
 
-    # 9. Join refunds, customers, experiment onto DELIVERED orders
     delivered = delivered.merge(refund_agg, on="order_id", how="left", validate="one_to_one")
     delivered["refund_count"] = delivered["refund_count"].fillna(0).astype(int)
     delivered["refund_amount"] = delivered["refund_amount"].fillna(0.0)
     delivered["is_refunded"] = delivered["refund_count"] > 0
     delivered["net_gmv"] = delivered["gmv"] - delivered["refund_amount"]
 
-    # Check if refund ever exceeds original GMV
     refund_exceeds_gmv = int((delivered["refund_amount"] > delivered["gmv"] + 1e-6).sum())
     partial_refunds = int(
         (delivered["is_refunded"] & (delivered["refund_amount"] < delivered["gmv"] - 0.01)).sum()
@@ -264,7 +243,6 @@ def run_cleaning() -> dict:
         (delivered["is_refunded"] & ((delivered["gmv"] - delivered["refund_amount"]).abs() <= 0.01)).sum()
     )
 
-    # Join customer & experiment dimensions
     delivered = delivered.merge(
         customers[["customer_id", "signup_date"]],
         on="customer_id",
@@ -279,17 +257,14 @@ def run_cleaning() -> dict:
     )
     assert delivered["experiment_group"].notna().all(), "Missing experiment_group."
 
-    # Check delivery minutes and on-time flag
     assert delivered["delivered_minutes"].notna().all(), (
         "Null delivered_minutes in DELIVERED orders."
     )
     delivered["is_on_time"] = delivered["delivered_minutes"] <= delivered["promised_minutes"]
 
-    # Sanity check: 0 night orders before launch
     pre_launch_night = int((~delivered["is_since_launch"] & delivered["is_night"]).sum())
     assert pre_launch_night == 0, f"Found {pre_launch_night} night orders before launch!"
 
-    # Sanity check: all post-launch night orders on night-enabled stores
     post_night_disabled = int(
         (delivered["is_since_launch"] & delivered["is_night"] & ~delivered["night_enabled"]).sum()
     )
@@ -297,12 +272,10 @@ def run_cleaning() -> dict:
         f"Found {post_night_disabled} post-launch night orders on non-night-enabled stores!"
     )
 
-    # Check negative/zero gmv or discount anomalies
     neg_gmv_delivered = int((delivered["gmv"] <= 0).sum())
     discount_gt_gmv = int((delivered["discount"] > delivered["gmv"]).sum())
     neg_delivery_fee = int((delivered["delivery_fee"] < 0).sum())
 
-    # Check how many refunds occurred in a different day/night or week than original order
     ref_time_check = refunds[["base_order_id", "created_at_ist", "is_night", "week_num"]].merge(
         delivered[["order_id", "created_at_ist", "is_night", "week_num"]],
         left_on="base_order_id",
@@ -319,7 +292,6 @@ def run_cleaning() -> dict:
         (ref_time_check["created_at_ist_refund"] >= pd.Timestamp("2026-11-23 00:00:00", tz="Asia/Kolkata")).sum()
     )
 
-    # 10. Drop helper tz column before saving flat CSV (keep clean IST string + parquet)
     save_cols_delivered = [
         "order_id", "customer_id", "store_id", "rider_id", "city",
         "night_enabled", "experiment_group", "signup_date",
@@ -349,7 +321,6 @@ def run_cleaning() -> dict:
     refunds_out.to_csv(OUT_DIR / "refunds_clean.csv", index=False)
     all_clean_out.to_csv(OUT_DIR / "orders_all_clean.csv", index=False)
 
-    # 11. Check week/date range summary
     summary = {
         "raw_rows": raw_rows,
         "raw_status_counts": raw_status_counts,
@@ -408,7 +379,6 @@ def run_cleaning() -> dict:
 
     print(json.dumps(summary, indent=2))
     return summary
-
 
 if __name__ == "__main__":
     run_cleaning()

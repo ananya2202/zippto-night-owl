@@ -32,7 +32,6 @@ PROC_DIR = RAW_DIR / "processed"
 OUT_DIR = PROC_DIR / "experiment"
 REPORT_PATH = ROOT / "reports" / "experiment_report.md"
 
-
 def welch_diff_ci(t: np.ndarray, c: np.ndarray, alpha: float = 0.05) -> dict:
     """Two-sample Welch's t-test + 95% CI on mean difference (t - c)."""
     mt, mc = float(np.mean(t)), float(np.mean(c))
@@ -58,7 +57,6 @@ def welch_diff_ci(t: np.ndarray, c: np.ndarray, alpha: float = 0.05) -> dict:
         "p_value": float(p_val),
     }
 
-
 def prop_z_test_ci(k_t: int, n_t: int, k_c: int, n_c: int, alpha: float = 0.05) -> dict:
     """Two-proportion z-test + Wald 95% CI on (p_t - p_c)."""
     p_t = k_t / n_t
@@ -81,7 +79,6 @@ def prop_z_test_ci(k_t: int, n_t: int, k_c: int, n_c: int, alpha: float = 0.05) 
         "p_value": p_val,
     }
 
-
 def run_experiment_analysis() -> dict:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -89,21 +86,17 @@ def run_experiment_analysis() -> dict:
     experiment = pd.read_csv(RAW_DIR / "experiment_assignment.csv")
     orders = pd.read_parquet(PROC_DIR / "orders_delivered_enriched.parquet")
 
-    # Master user-level frame (all 42,000 assigned users, including zero-order users!)
     users = customers.merge(experiment, on="customer_id", how="inner", validate="one_to_one")
     assert len(users) == 42000
 
-    # --- A. SRM & RANDOMISATION BALANCE ---
     grp_counts = users["experiment_group"].value_counts()
     n_t = int(grp_counts["free_delivery"])
     n_c = int(grp_counts["control"])
     srm_chi2, srm_p = stats.chisquare([n_t, n_c], f_exp=[len(users) / 2, len(users) / 2])
 
-    # City balance
     city_ct = pd.crosstab(users["city"], users["experiment_group"])
     city_chi2, city_p, _, _ = stats.chi2_contingency(city_ct)
 
-    # Signup date balance (days since min signup)
     users["signup_days"] = (
         pd.to_datetime(users["signup_date"]) - pd.to_datetime(users["signup_date"]).min()
     ).dt.days
@@ -112,7 +105,6 @@ def run_experiment_analysis() -> dict:
         users.loc[users["experiment_group"] == "control", "signup_days"].to_numpy(),
     )
 
-    # Pre-launch behavior balance (Weeks 1-8, all Day orders)
     pre = orders.loc[~orders["is_since_launch"]]
     pre_u = (
         pre.groupby("customer_id", as_index=False)
@@ -135,7 +127,6 @@ def run_experiment_analysis() -> dict:
     pre_gmv_bal = welch_diff_ci(users.loc[t_mask, "pre_gmv"].to_numpy(), users.loc[c_mask, "pre_gmv"].to_numpy())
     pre_cm_bal = welch_diff_ci(users.loc[t_mask, "pre_cm"].to_numpy(), users.loc[c_mask, "pre_cm"].to_numpy())
 
-    # --- B. TREATMENT COMPLIANCE (DELIVERY FEE CHECK) ---
     sl = orders.loc[orders["is_since_launch"]].copy()
     sl_night = sl.loc[sl["is_night"]].copy()
     sl_day = sl.loc[~sl["is_night"]].copy()
@@ -146,7 +137,6 @@ def run_experiment_analysis() -> dict:
         .reset_index(name="orders")
     )
 
-    # --- C. POST-LAUNCH NIGHT USER-LEVEL OUTCOMES ---
     night_u = (
         sl_night.groupby("customer_id", as_index=False)
         .agg(
@@ -171,7 +161,6 @@ def run_experiment_analysis() -> dict:
     users["is_night_buyer"] = (users["night_orders"] >= 1).astype(int)
     users["is_night_repeat"] = (users["night_orders"] >= 2).astype(int)
 
-    # Day post-launch user-level outcomes (spillover check!)
     day_u = (
         sl_day.groupby("customer_id", as_index=False)
         .agg(
@@ -184,12 +173,10 @@ def run_experiment_analysis() -> dict:
     for col in ["day_orders_post", "day_gmv_post", "day_cm_post"]:
         users[col] = users[col].fillna(0.0)
 
-    # Primary ITT metrics (all 42,000 assigned users)
     night_opu = welch_diff_ci(
         users.loc[t_mask, "night_orders"].to_numpy(),
         users.loc[c_mask, "night_orders"].to_numpy(),
     )
-    # Non-parametric confirmation
     mw_u, mw_p = stats.mannwhitneyu(
         users.loc[t_mask, "night_orders"].to_numpy(),
         users.loc[c_mask, "night_orders"].to_numpy(),
@@ -201,7 +188,6 @@ def run_experiment_analysis() -> dict:
         int(users.loc[c_mask, "is_night_buyer"].sum()), n_c,
     )
 
-    # Conditional on buying at night (intensive margin & repeat rate)
     buyers_t = users.loc[t_mask & (users["night_orders"] >= 1)]
     buyers_c = users.loc[c_mask & (users["night_orders"] >= 1)]
     freq_given_buyer = welch_diff_ci(
@@ -213,7 +199,6 @@ def run_experiment_analysis() -> dict:
         int(buyers_c["is_night_repeat"].sum()), len(buyers_c),
     )
 
-    # Order-level AOV, refund rate, variable CM per night order
     aov_night = welch_diff_ci(
         sl_night.loc[sl_night["experiment_group"] == "free_delivery", "gmv"].to_numpy(),
         sl_night.loc[sl_night["experiment_group"] == "control", "gmv"].to_numpy(),
@@ -229,7 +214,6 @@ def run_experiment_analysis() -> dict:
         int((sl_night["experiment_group"] == "control").sum()),
     )
 
-    # Per-assigned-user financial impact (CRITICAL for CFO!)
     gmv_per_user = welch_diff_ci(
         users.loc[t_mask, "night_gmv"].to_numpy(),
         users.loc[c_mask, "night_gmv"].to_numpy(),
@@ -242,26 +226,21 @@ def run_experiment_analysis() -> dict:
         users.loc[t_mask, "night_cm_var"].to_numpy(),
         users.loc[c_mask, "night_cm_var"].to_numpy(),
     )
-    # Refund rate at order level (ratio of sums)
     ref_rate_t = float(sl_night.loc[sl_night["experiment_group"] == "free_delivery", "refund_amount"].sum()
                        / sl_night.loc[sl_night["experiment_group"] == "free_delivery", "gmv"].sum() * 100)
     ref_rate_c = float(sl_night.loc[sl_night["experiment_group"] == "control", "refund_amount"].sum()
                        / sl_night.loc[sl_night["experiment_group"] == "control", "gmv"].sum() * 100)
 
-    # Incremental economics (marginal CM per incremental order!)
-    # Compare treatment rate * n_t vs control rate * n_t (normalized to treatment group size)
     inc_orders_per_user = night_opu["abs_diff"]
     inc_cm_var_per_user = cm_var_per_user["abs_diff"]
     inc_cm_per_inc_order = inc_cm_var_per_user / inc_orders_per_user if inc_orders_per_user != 0 else np.nan
     total_inc_orders_at_t_size = inc_orders_per_user * n_t
     total_inc_cm_var_at_t_size = inc_cm_var_per_user * n_t
-    # Total delivery fee waived on treatment night orders (25 INR? Check actual control fee!)
     avg_fee_c = float(sl_night.loc[sl_night["experiment_group"] == "control", "delivery_fee"].mean())
     avg_fee_t = float(sl_night.loc[sl_night["experiment_group"] == "free_delivery", "delivery_fee"].mean())
     avg_disc_c = float(sl_night.loc[sl_night["experiment_group"] == "control", "discount"].mean())
     avg_disc_t = float(sl_night.loc[sl_night["experiment_group"] == "free_delivery", "discount"].mean())
 
-    # --- D. WEEKLY NOVELTY EFFECT (WEEKS 9-16) ---
     weekly_rows = []
     for wk in sorted(sl_night["week_num"].unique()):
         wsub = sl_night.loc[sl_night["week_num"] == wk]
@@ -303,7 +282,6 @@ def run_experiment_analysis() -> dict:
     weekly_df = pd.DataFrame(weekly_rows)
     weekly_df.to_csv(OUT_DIR / "weekly_experiment_effects.csv", index=False)
 
-    # Trend test: Week 9-10 vs Week 15-16 lift (simple pooled check)
     def pooled_window_lift(weeks: list[int]) -> dict:
         wsub = sl_night.loc[sl_night["week_num"].isin(weeks)]
         wu = wsub.groupby("customer_id", as_index=False).agg(orders=("order_id", "count"))
@@ -317,7 +295,6 @@ def run_experiment_analysis() -> dict:
     mid_lift = pooled_window_lift([11, 12, 13, 14])
     late_lift = pooled_window_lift([15, 16])
 
-    # --- E. CITY-LEVEL HETEROGENEOUS TREATMENT EFFECTS ---
     city_rows = []
     for city in sorted(users["city"].unique()):
         uc = users.loc[users["city"] == city]
@@ -350,7 +327,6 @@ def run_experiment_analysis() -> dict:
     city_exp_df = pd.DataFrame(city_rows)
     city_exp_df.to_csv(OUT_DIR / "city_experiment_effects.csv", index=False)
 
-    # --- F. DAYTIME SPILLOVER CHECK (BONUS #1 PREVIEW) ---
     day_post_diff = welch_diff_ci(
         users.loc[t_mask, "day_orders_post"].to_numpy(),
         users.loc[c_mask, "day_orders_post"].to_numpy(),
@@ -360,25 +336,21 @@ def run_experiment_analysis() -> dict:
         users.loc[t_mask, "day_orders_delta"].to_numpy(),
         users.loc[c_mask, "day_orders_delta"].to_numpy(),
     )
-    # Observational: do night buyers order more during the day than non-night buyers (DiD!)?
     users["has_night"] = users["night_orders"] >= 1
     obs_night_day_did = welch_diff_ci(
         users.loc[users["has_night"], "day_orders_delta"].to_numpy(),
         users.loc[~users["has_night"], "day_orders_delta"].to_numpy(),
     )
-    # Total (Night + Day) post-launch CM per user (free_delivery vs control)
     total_cm_post_diff = welch_diff_ci(
         (users.loc[t_mask, "night_cm_var"] + users.loc[t_mask, "day_cm_post"]).to_numpy(),
         (users.loc[c_mask, "night_cm_var"] + users.loc[c_mask, "day_cm_post"]).to_numpy(),
     )
 
-    # Check if night buyers ALSO had higher pre_orders (selection bias!)
     obs_pre_orders_diff = welch_diff_ci(
         users.loc[users["has_night"], "pre_orders"].to_numpy(),
         users.loc[~users["has_night"], "pre_orders"].to_numpy(),
     )
 
-    # Save user-level experiment table for reporting & dashboard exports
     users.to_parquet(OUT_DIR / "experiment_user_level.parquet", index=False)
 
     summary = {
@@ -424,7 +396,6 @@ def run_experiment_analysis() -> dict:
     with open(OUT_DIR / "experiment_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
-    # Print key findings
     print("=== A. RANDOMISATION & BALANCE CHECK ===")
     print(f"Users: free_delivery={n_t:,}, control={n_c:,} (SRM chi2={srm_chi2:.3f}, p={srm_p:.4f})")
     print(f"City balance chi2={city_chi2:.3f}, p={city_p:.4f}")
@@ -467,7 +438,6 @@ def run_experiment_analysis() -> dict:
     print(f"Observational Night-buyer pre-order diff: {obs_pre_orders_diff['abs_diff']:+.4f} (T_night={obs_pre_orders_diff['treatment_mean']:.2f}, C_no={obs_pre_orders_diff['control_mean']:.2f}, p={obs_pre_orders_diff['p_value']:.3e})")
     print(f"Observational Night-buyer Day DiD (post-pre): {obs_night_day_did['abs_diff']:+.4f} (p={obs_night_day_did['p_value']:.3e})")
 
-    # Write markdown report
     md_lines = [
         "# M4 – Free-Delivery Experiment Report (Zippto Night Owl)",
         "",
@@ -558,7 +528,6 @@ def run_experiment_analysis() -> dict:
     REPORT_PATH.write_text("\n".join(md_lines), encoding="utf-8")
     print(f"\nWrote {REPORT_PATH}")
     return summary
-
 
 if __name__ == "__main__":
     run_experiment_analysis()

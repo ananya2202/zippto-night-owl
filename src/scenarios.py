@@ -35,30 +35,24 @@ ROOT = Path(__file__).resolve().parent.parent
 PROC_DIR = ROOT / "data" / "processed"
 OUT_DIR = PROC_DIR / "unit_economics"
 
-
 def run_scenarios() -> dict:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     orders = pd.read_parquet(PROC_DIR / "orders_delivered_enriched.parquet")
     sl = orders.loc[orders["is_since_launch"]].copy()
     night = sl.loc[sl["is_night"]].copy()
 
-    # Check promised_minutes distribution (explains Q5!)
     print("=== PROMISED MINUTES CHECK (WHY NIGHT ON-TIME > DAY) ===")
     print(pd.crosstab(sl["is_night"].map({True: "Night", False: "Day"}), sl["promised_minutes"], margins=True))
     print("Avg delivered_minutes Night vs Day:")
     print(sl.groupby("is_night")[["promised_minutes", "delivered_minutes"]].mean().round(2))
 
-    # Store-night count: 4 stores/city x 56 nights = 224 store-nights/city (896 total)
     store_nights_per_city = 4 * 56
     cost_per_store_night = 2300.0
     cost_per_store_hour = cost_per_store_night / 4.0  # ₹575/store/hr
 
-    # Control-arm ONLY (no free delivery, steady-state W16 = 0% lift!)
     ctrl = night.loc[night["experiment_group"] == "control"].copy()
-    # Scale control volume to 100% of users (20,902 -> 42,000) to simulate "zero free delivery"
     scale_to_all = 42000.0 / 20902.0
 
-    # Check exact control city-level unit economics scaled to 100% user base
     print("\n=== COUNTERFACTUAL: ALL USERS PAY ₹25 FEE (SCALED FROM CONTROL ARM) ===")
     city_cf = []
     for city in ["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"]:
@@ -83,7 +77,6 @@ def run_scenarios() -> dict:
     city_cf_df = pd.DataFrame(city_cf)
     print(city_cf_df.to_string(index=False))
 
-    # Control-arm hour-by-hour scaled to 100% (assuming hourly store opex = ₹575/store/hr)
     print("\n=== COUNTERFACTUAL: HOUR-BY-HOUR (ALL USERS PAY ₹25 FEE) ===")
     hr_cf = []
     for hr in [0, 1, 2, 3]:
@@ -102,7 +95,6 @@ def run_scenarios() -> dict:
         })
     print(pd.DataFrame(hr_cf).to_string(index=False))
 
-    # City x Hour (₹25 fee, 100% users)
     print("\n=== COUNTERFACTUAL: CITY x HOUR (₹25 FEE, PRO-RATA ₹575/store/hr) ===")
     ch_rows = []
     for city in ["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"]:
@@ -114,7 +106,6 @@ def run_scenarios() -> dict:
             ch_rows.append({"city": city, "hour_ist": hr, "orders": round(n_scaled), "cm_8wks": round(var_cm - fixed_ch, 0)})
     print(pd.DataFrame(ch_rows).pivot(index="city", columns="hour_ist", values="cm_8wks"))
 
-    # Weekday vs Weekend check
     night["dow"] = pd.to_datetime(night["order_date_ist"]).dt.dayofweek
     night["is_weekend"] = night["dow"] >= 5
     print("\n=== WEEKDAY vs WEEKEND NIGHT ORDERS PER DAY ===")
@@ -126,7 +117,6 @@ def run_scenarios() -> dict:
     wd["orders_per_day"] = wd["orders"] / wd["days"]
     print(wd.round(2))
 
-    # Summary Scenario Table (8-week INR impact!)
     actual_cm = float(night["cm_before_store"].sum()) - 16 * 56 * cost_per_store_night
 
     def eval_scenario(name: str, cities: list[str], hours: list[int], store_cost_mode: str = "even_hr") -> dict:
@@ -195,7 +185,6 @@ def run_scenarios() -> dict:
         "delta_vs_status_quo_8wks", "cm_per_order"
     ]].to_string(index=False))
 
-    # Bonus #2 quick preview: weekly night order trend (W9-W16)
     wk_trend = (
         night.groupby(["week_num", "experiment_group"], as_index=False)
         .size()
@@ -209,7 +198,6 @@ def run_scenarios() -> dict:
     with open(OUT_DIR / "cfo_scenarios.json", "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
     return out
-
 
 if __name__ == "__main__":
     run_scenarios()

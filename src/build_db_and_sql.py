@@ -23,7 +23,6 @@ SQL_FILE = ROOT / "sql" / "business_questions.sql"
 DB_PATH = PROC_DIR / "zippto.db"
 REPORT_PATH = ROOT / "reports" / "answer_table.md"
 
-
 def build_sqlite_db() -> None:
     if DB_PATH.exists():
         DB_PATH.unlink()
@@ -37,14 +36,12 @@ def build_sqlite_db() -> None:
     delivered = pd.read_parquet(PROC_DIR / "orders_delivered_clean.parquet")
     refunds = pd.read_csv(PROC_DIR / "refunds_clean.csv")
 
-    # Convert bool columns to int for clean SQLite compatibility
     for col in ["is_test"]:
         orders_raw[col] = orders_raw[col].astype(int)
     stores["night_enabled"] = stores["night_enabled"].astype(int)
     for col in ["night_enabled", "is_since_launch", "is_night", "is_on_time", "is_refunded"]:
         delivered[col] = delivered[col].astype(int)
 
-    # Complete Cartesian grid of night-enabled stores x post-launch dates
     sl_dates = sorted(delivered.loc[delivered["is_since_launch"] == 1, "order_date_ist"].unique())
     night_stores = stores.loc[stores["night_enabled"] == 1, ["store_id", "city"]].copy()
     store_night_grid = (
@@ -64,12 +61,10 @@ def build_sqlite_db() -> None:
         refunds.to_sql("refunds_clean", conn, index=False)
         store_night_grid.to_sql("store_night_grid", conn, index=False)
 
-        # Helpful indexes for snappy queries
         conn.execute("CREATE INDEX idx_del_launch_night ON orders_delivered_clean(is_since_launch, is_night);")
         conn.execute("CREATE INDEX idx_del_cust ON orders_delivered_clean(customer_id);")
         conn.execute("CREATE INDEX idx_exp_cust ON experiment_assignment(customer_id);")
     print(f"Built SQLite database at {DB_PATH}")
-
 
 def parse_named_queries(sql_text: str) -> dict[str, str]:
     """Split sql/business_questions.sql by '-- [Qn]' markers."""
@@ -78,7 +73,6 @@ def parse_named_queries(sql_text: str) -> dict[str, str]:
     for match in pattern.finditer(sql_text):
         qname = match.group(1)
         body = match.group(2).strip()
-        # Strip trailing comment lines belonging to next question header
         lines = []
         for line in body.splitlines():
             if line.startswith("-- Q") and not lines:
@@ -86,7 +80,6 @@ def parse_named_queries(sql_text: str) -> dict[str, str]:
             if line.startswith("-- Q") and lines:
                 break
             lines.append(line)
-        # Keep only up to the terminating semicolon
         stmt = "\n".join(lines).strip()
         semi = stmt.find(";")
         if semi != -1:
@@ -94,7 +87,6 @@ def parse_named_queries(sql_text: str) -> dict[str, str]:
         queries[qname] = stmt
     assert len(queries) == 12, f"Expected 12 queries, parsed {len(queries)}"
     return queries
-
 
 def cross_check_and_report() -> dict:
     sql_text = SQL_FILE.read_text(encoding="utf-8")
@@ -108,7 +100,6 @@ def cross_check_and_report() -> dict:
             print(f"\n=== {qname} ===")
             print(df.to_string(index=False))
 
-    # Independent Pandas cross-checks
     delivered = pd.read_parquet(PROC_DIR / "orders_delivered_clean.parquet")
     orders_raw = pd.read_csv(RAW_DIR / "orders.csv")
     experiment = pd.read_csv(RAW_DIR / "experiment_assignment.csv")
@@ -165,7 +156,6 @@ def cross_check_and_report() -> dict:
 
     print("\nALL 12 SQL QUERIES CROSS-CHECKED 100% AGAINST PANDAS!")
 
-    # Format concise answer markdown table + reproducible query references
     def fmt_q2():
         rows = results["Q2"]
         return " | ".join(
@@ -229,7 +219,6 @@ def cross_check_and_report() -> dict:
     with open(PROC_DIR / "sql_answers.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     return summary
-
 
 if __name__ == "__main__":
     build_sqlite_db()

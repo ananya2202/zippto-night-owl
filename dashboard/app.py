@@ -26,7 +26,6 @@ st.set_page_config(
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
-# Clean visual palette
 COLORS = {
     "navy": "#0f172a",
     "night": "#1e3a8a",
@@ -96,7 +95,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-
 def fmt_inr(val: float, decimals: int = 0) -> str:
     sign = "−" if val < 0 else ""
     av = abs(val)
@@ -105,7 +103,6 @@ def fmt_inr(val: float, decimals: int = 0) -> str:
     if av >= 1e5:
         return f"{sign}₹{av / 1e5:.2f} L"
     return f"{sign}₹{av:,.{decimals}f}"
-
 
 def kpi_card(label: str, value: str, sub: str = "", tone: str = "") -> str:
     card_cls = f"kpi-card tone-{tone}" if tone else "kpi-card"
@@ -118,7 +115,6 @@ def kpi_card(label: str, value: str, sub: str = "", tone: str = "") -> str:
         f"{sub_html}"
         f"</div>"
     )
-
 
 @st.cache_data
 def load_data() -> dict:
@@ -138,7 +134,6 @@ def load_data() -> dict:
         "exp_summary": json.loads((DATA_DIR / "experiment_summary.json").read_text(encoding="utf-8")),
     }
 
-
 def allocate_night_store_cost(
     sn_week_df: pd.DataFrame,
     sel_cities: list[str],
@@ -156,7 +151,6 @@ def allocate_night_store_cost(
     # ₹2,300/store-night = ₹575/store/night-hour; full 4 night hours = exact ₹2,300!
     fixed_cost = store_nights * (selected_night_hours_count * 575.0)
     return fixed_cost, store_nights, zero_nights
-
 
 def answer_question(prompt: str, data: dict) -> str:
     q = prompt.lower().strip()
@@ -212,7 +206,6 @@ def answer_question(prompt: str, data: dict) -> str:
         "**free-delivery experiment / novelty**, or the **CFO recommendation**!"
     )
 
-
 def main() -> None:
     data = load_data()
     cube = data["cube"]
@@ -222,7 +215,6 @@ def main() -> None:
     daily = data["daily"]
     exp_users = data["exp_users"]
 
-    # Hero header
     st.markdown(
         """
         <div class="hero-box">
@@ -234,7 +226,6 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    # Sidebar global slicers
     st.sidebar.header("Filters")
     all_cities = sorted(cube["city"].unique().tolist())
     all_weeks = sorted(cube["week_num"].unique().tolist())
@@ -268,7 +259,6 @@ def main() -> None:
         "`Packaging = ₹7/order` · `Night Store = ₹2,300/store/night`"
     )
 
-    # Filtered slices
     f_cube = cube.loc[
         cube["city"].isin(sel_cities)
         & cube["week_num"].isin(sel_weeks)
@@ -290,7 +280,6 @@ def main() -> None:
     ]
 
     selected_night_hours = sorted(f_cube.loc[f_cube["is_night"] == 1, "hour_ist"].unique().tolist())
-    # If all night band selected but one group filtered out, still count selected band's night hours!
     night_hours_in_band = sorted(
         cube.loc[cube["hour_band"].isin(sel_bands) & (cube["is_night"] == 1), "hour_ist"].unique().tolist()
     )
@@ -298,11 +287,8 @@ def main() -> None:
         sn_week, sel_cities, sel_weeks, len(night_hours_in_band)
     )
 
-    # Note: If only 1 experiment group is selected, store cost is shared by both groups
-    # so we display the note cleanly in tooltips!
     is_partial_group = len(sel_groups) == 1
 
-    # Aggregate core metrics
     tot_orders = int(f_cube["orders"].sum())
     night_orders = int(f_cube.loc[f_cube["is_night"] == 1, "orders"].sum())
     gross_gmv = float(f_cube["gmv"].sum())
@@ -311,7 +297,6 @@ def main() -> None:
     cm_var = float(f_cube["cm_before_store"].sum())
     on_time_orders = int(f_cube["on_time_orders"].sum())
 
-    # Exact segment CM (fixed cost only applied when full group or clearly labeled)
     cm_total = cm_var - (0.0 if is_partial_group else fixed_store_cost)
     cm_per_order = (cm_total / tot_orders) if tot_orders else 0.0
     aov = (gross_gmv / tot_orders) if tot_orders else 0.0
@@ -322,7 +307,6 @@ def main() -> None:
     total_buyers = int(f_nb["night_buyers"].sum())
     repeat_pct = (repeat_buyers / total_buyers * 100.0) if total_buyers else 0.0
 
-    # Tabs (4 Core Dashboard Pages + CFO Scenarios + Ask the Data)
     tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
         "Executive Overview",
         "Night vs Day & Hours",
@@ -332,9 +316,6 @@ def main() -> None:
         "Ask the Data (Q1–Q12)",
     ])
 
-    # =========================================================================
-    # TAB 1: EXECUTIVE OVERVIEW
-    # =========================================================================
     with tab1:
         if is_partial_group:
             st.info(
@@ -470,9 +451,6 @@ def main() -> None:
             width="stretch",
         )
 
-    # =========================================================================
-    # TAB 2: NIGHT VS DAY & HOUR-BY-HOUR ECONOMICS
-    # =========================================================================
     with tab2:
         st.subheader("Hourly Profitability & Order Volume (IST)")
         hr_df = (
@@ -588,9 +566,6 @@ def main() -> None:
             else:
                 st.info("Select the `00-03 Night` hour band to inspect the City × Night-Hour heatmap.")
 
-    # =========================================================================
-    # TAB 3: CITY & STORE DRILL-DOWN
-    # =========================================================================
     with tab3:
         st.subheader("Night Economics: City & Store Break-Even Analysis")
         ns = night_store.loc[
@@ -703,9 +678,6 @@ def main() -> None:
                 width="stretch",
             )
 
-    # =========================================================================
-    # TAB 4: FREE-DELIVERY EXPERIMENT
-    # =========================================================================
     with tab4:
         es = data["exp_summary"]
         wk_exp = data["weekly_exp"].copy()
@@ -796,9 +768,6 @@ def main() -> None:
             width="stretch",
         )
 
-    # =========================================================================
-    # TAB 5: CFO SCENARIOS & DECISION
-    # =========================================================================
     with tab5:
         scen = data["scenarios"].copy()
         st.subheader("Recommended Strategy: Modify & Re-Focus (Not Full Shutdown)")
@@ -844,9 +813,6 @@ def main() -> None:
         )
         st.caption("*S3–S6 assume night store opex scales proportionally at ₹575/store/hr when closing early. S2 requires NO hourly cost assumption.")
 
-    # =========================================================================
-    # TAB 6: ASK THE DATA (VERIFIED Q1-Q12, NO API KEY NEEDED)
-    # =========================================================================
     with tab6:
         st.subheader("Ask the Data (Grounded in Verified SQL & Python Results)")
         st.caption("Ask about any of the 12 business questions, novelty effect, SLA artifact, or CFO recommendation.")
@@ -885,7 +851,6 @@ def main() -> None:
             ("Q12", "Experiment orders/user & lift", "Free del: 0.7467 | Control: 0.6501 | Lift: +14.85%"),
         ]
         st.dataframe(pd.DataFrame(summary_rows, columns=["#", "Metric", "Verified Answer"]), hide_index=True, width="stretch")
-
 
 if __name__ == "__main__":
     main()
