@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zippto Night Owl — CFO Memo</title>
+<style>
+  @page { size: A4; margin: 12mm 14mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #182230;
+    line-height: 1.38;
+    font-size: 9.8pt;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 16px 20px;
+    background: #ffffff;
+  }
+  .header {
+    border-bottom: 3px solid #0f172a;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .header h1 {
+    font-size: 16pt;
+    margin: 0;
+    color: #0f172a;
+    letter-spacing: -0.3px;
+  }
+  .tag {
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 7.5pt;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 8.5pt;
+    margin-bottom: 10px;
+  }
+  .meta b { color: #475569; text-transform: uppercase; font-size: 7pt; display: block; }
+  .callout {
+    background: #eff6ff;
+    border-left: 4px solid #1d4ed8;
+    padding: 8px 12px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 10px;
+    font-size: 9.3pt;
+  }
+  .callout strong.head { color: #1e3a8a; font-size: 9.8pt; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .kpi {
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 7px 9px;
+    text-align: center;
+    background: #ffffff;
+  }
+  .kpi .val { font-size: 13pt; font-weight: 800; color: #0f172a; }
+  .kpi .val.red { color: #b91c1c; }
+  .kpi .val.green { color: #047857; }
+  .kpi .lbl { font-size: 7.2pt; color: #64748b; text-transform: uppercase; letter-spacing: 0.3px; }
+  h2 {
+    font-size: 10.6pt;
+    color: #0f172a;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 2px;
+    margin: 10px 0 6px 0;
+  }
+  ul { margin: 4px 0 6px 0; padding-left: 16px; }
+  li { margin-bottom: 3px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.6pt;
+    margin: 6px 0 8px 0;
+  }
+  th, td {
+    border: 1px solid #e2e8f0;
+    padding: 4.5px 7px;
+    text-align: right;
+  }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3) {
+    text-align: left;
+  }
+  th { background: #0f172a; color: #ffffff; font-weight: 600; font-size: 8pt; }
+  tr.highlight { background: #ecfdf5; font-weight: 700; }
+  tr.bad { background: #fef2f2; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .box {
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 7px 10px;
+    background: #f8fafc;
+    font-size: 8.6pt;
+  }
+  .box h3 { margin: 0 0 4px 0; font-size: 9.2pt; color: #0f172a; }
+  .foot {
+    margin-top: 8px;
+    font-size: 7.4pt;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 4px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>Zippto Night Owl — Executive Decision Memo</h1>
+      <div style="font-size:8.6pt;color:#475569;">Midnight–4 AM Profitability & Free-Delivery Experiment Readout</div>
+    </div>
+    <span class="tag">Confidential · CFO Memo</span>
+  </div>
+
+  <div class="meta">
+    <div><b>To</b>Chief Financial Officer</div>
+    <div><b>From</b>Data Analytics Team</div>
+    <div><b>Date</b>27 Dec 2026</div>
+    <div><b>Decision</b>Modify &amp; Re-focus</div>
+  </div>
+
+  <div class="callout">
+    <strong class="head">Decision: End Free Delivery Immediately; Concentrate Night Owl in Bengaluru &amp; Mumbai.</strong><br/>
+    Finance is right that Night Owl loses money today (<b>−₹6.32L / 8 wks</b>), and Growth is right that customers repeat (<b>85.7%</b>). Do <b>not</b> shut it down blindly: ending the ₹25 subsidy + pausing Hyderabad/Gurugram flips the program to <b>+₹0.64L / 8 wks (+₹4.13L/yr)</b> at full 00–04 hours — and up to <b>+₹2.71L / 8 wks (+₹17.60L/yr)</b> if 02–04 store costs scale down.
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="val red">−₹21.52</div><div class="lbl">Night CM / Order (Today)</div></div>
+    <div class="kpi"><div class="val red">−₹129.20</div><div class="lbl">Inc. CM / Inc. Order (Free Del)</div></div>
+    <div class="kpi"><div class="val red">−0.03%</div><div class="lbl">Week 16 Exp Lift (p = 0.994)</div></div>
+    <div class="kpi"><div class="val green">+₹4.13L/yr</div><div class="lbl">S2 Profit (BLR+MUM, ₹25 Fee)</div></div>
+  </div>
+
+  <h2>Three Pieces of Evidence</h2>
+  <ul>
+    <li><b>1. Fixed store costs &amp; city density drive losses — not variable unit economics.</b> Before store costs, every night order earns <b>+₹48.71</b> (AOV ₹475.08, rider ₹58, pkg ₹7). Spreading ₹2,300/store/night (<b>₹20.61L</b> across 896 store-nights, 0 zero-order nights) drives a −₹6.32L loss. <b>Hyderabad (−₹52.14/order)</b> and <b>Gurugram (−₹50.65/order)</b> cause <b>83.8%</b> of losses; at ₹25 fee, <b>Bengaluru is already profitable (+₹72,585; 42.4 vs 37.2 break-even orders/store/night)</b> and Mumbai is 0.6 orders shy (−₹9,080). Hour 00:00 is profitable (+₹6.90/order); Hour 03:00 burns <b>58.5%</b> of total loss (−₹124.64/order).</li>
+    <li><b>2. Free delivery triggered a novelty spike that decayed to zero.</b> Clean RCT (21,098 T vs 20,902 C; SRM p=0.339; pre-orders p=0.826; 100% compliance) shows +14.85% headline lift (p=1.66e-10), <b>but zero conversion lift</b> (21.53% vs 21.18%, p=0.377). Lift fell from <b>+36.57% (W9) → +27.19% (W10) → +12.28% (W11–14) → +7.47% (W15, NS) → −0.03% (W16, p=0.994)</b>. Waiving ₹25 cut variable CM/order from +₹61.99 to +₹37.26 and CM/user by <b>−30.96% (−₹12.48/user)</b>, destroying <b>−₹2.63L</b> in variable margin.</li>
+    <li><b>3. Service-quality headline masks an SLA artifact &amp; higher refunds.</b> Night’s <b>80.31%</b> on-time % vs Day’s <b>66.58%</b> reflects a <b>15-min Night SLA</b> (avg 12.51 min) vs a <b>10-min Day SLA</b> (avg 9.12 min). Night refund rate is <b>50% higher (2.72% vs 1.81%)</b>, and free delivery produced <b>no daytime spillover</b> (causal DiD +0.039 orders, p=0.125; total Night+Day CM/user −₹7.47, p=0.020).</li>
+  </ul>
+
+  <h2>Scenario Comparison (8 Weeks, ₹25 Fee Counterfactual Scaled from Control Arm)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Scenario</th><th>Cities</th><th>Hours (IST)</th><th>Proj. Orders</th><th>Net CM (8w)</th><th>Annualized</th><th>Swing vs S0</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="bad"><td>S0: Status Quo (50% free del)</td><td>All 4</td><td>00:00–04:00</td><td>29,343</td><td>−₹6.32L</td><td>−₹41.05L</td><td>—</td></tr>
+      <tr><td>S1: End free delivery</td><td>All 4</td><td>00:00–04:00</td><td>27,305</td><td>−₹3.68L</td><td>−₹23.94L</td><td>+₹2.63L</td></tr>
+      <tr class="highlight"><td>S2: End free del + BLR &amp; MUM</td><td>BLR, MUM</td><td>00:00–04:00</td><td>17,678</td><td>+₹0.64L</td><td>+₹4.13L</td><td>+₹6.95L</td></tr>
+      <tr class="highlight"><td>S5: End free del + BLR/MUM + 00–02*</td><td>BLR, MUM</td><td>00:00–02:00</td><td>12,729</td><td>+₹2.71L</td><td>+₹17.60L</td><td>+₹9.02L</td></tr>
+      <tr><td>S7: Shut down Night Owl</td><td>None</td><td>—</td><td>0</td><td>₹0.00</td><td>₹0.00</td><td>+₹6.32L</td></tr>
+    </tbody>
+  </table>
+  <div style="font-size:7.6pt;color:#64748b;margin-top:-4px;margin-bottom:6px;">*Assumes ₹575/store/hr night opex scales down when closing 02:00–04:00; S2 requires no hourly cost assumption.</div>
+
+  <div class="grid2">
+    <div class="box">
+      <h3>Key Risks</h3>
+      <ul>
+        <li><b>Hourly cost rigidity:</b> If ₹2,300/night is a fixed minimum shift fee, cutting 02–04 won’t save store cost → default to <b>S2</b>.</li>
+        <li><b>Refund COGS:</b> Night CM/order drops to −₹24.36 (22% margin loss) or −₹34.44 (100% refund absorbed).</li>
+        <li><b>Retention/mindshare:</b> Removing free fee or pausing HYD/GUR could nudge heavy night buyers; track Day retention closely.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>30–60–90 Day Action Plan</h3>
+      <ul>
+        <li><b>Days 1–7:</b> End free night delivery globally; restore ₹25 fee (saves ~₹2.6L/8w immediately).</li>
+        <li><b>Days 8–30:</b> Pause HYD &amp; GUR night ops OR consolidate 4 stores → <b>1–2 dark hubs/city</b> to cross 37 orders/store/night.</li>
+        <li><b>Days 31–90:</b> Audit Night’s 2.72% refund rate (3.26% at 3 AM); re-test HYD/GUR only post-consolidation.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot">Source: Zippto Night Owl cleaned dataset (316,981 delivered orders; 173,726 post-launch, 28 Sep–22 Nov 2026) · Reproducible SQL + Python repo</div>
+</body>
+</html>

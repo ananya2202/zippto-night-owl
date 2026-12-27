@@ -1,0 +1,180 @@
+{
+  "scenarios": [
+    {
+      "scenario": "S0: Status Quo (50% free delivery, 4 cities, 00-04)",
+      "cities": "All 4",
+      "hours_ist": "00:00-04:00",
+      "projected_orders_8wks": 29343,
+      "var_cm_8wks": 1429286.57,
+      "store_cost_8wks": 2060800.0,
+      "net_cm_8wks": -631513.43,
+      "annualized_cm": -4104837.29,
+      "delta_vs_status_quo_8wks": 0.0,
+      "cm_per_order": -21.52
+    },
+    {
+      "scenario": "S1: End free delivery (4 cities, 00-04)",
+      "cities": "Bengaluru, Mumbai, Gurugram, Hyderabad",
+      "hours_ist": "00:00-04:00",
+      "projected_orders_8wks": 27305,
+      "var_cm_8wks": 1692534.47,
+      "store_cost_8wks": 2060800.0,
+      "net_cm_8wks": -368265.53,
+      "annualized_cm": -2393725.92,
+      "delta_vs_status_quo_8wks": 263247.9,
+      "cm_per_order": -13.49
+    },
+    {
+      "scenario": "S2: End free delivery + BLR & MUM only (00-04)",
+      "cities": "Bengaluru, Mumbai",
+      "hours_ist": "00:00-04:00",
+      "projected_orders_8wks": 17678,
+      "var_cm_8wks": 1093904.53,
+      "store_cost_8wks": 1030400.0,
+      "net_cm_8wks": 63504.53,
+      "annualized_cm": 412779.43,
+      "delta_vs_status_quo_8wks": 695017.96,
+      "cm_per_order": 3.59
+    },
+    {
+      "scenario": "S3: End free delivery + 00-03 only (4 cities)*",
+      "cities": "Bengaluru, Mumbai, Gurugram, Hyderabad",
+      "hours_ist": "00:00-03:00",
+      "projected_orders_8wks": 24545,
+      "var_cm_8wks": 1516611.11,
+      "store_cost_8wks": 1545600.0,
+      "net_cm_8wks": -28988.89,
+      "annualized_cm": -188427.79,
+      "delta_vs_status_quo_8wks": 602524.54,
+      "cm_per_order": -1.18
+    },
+    {
+      "scenario": "S4: End free delivery + 00-02 only (4 cities)*",
+      "cities": "Bengaluru, Mumbai, Gurugram, Hyderabad",
+      "hours_ist": "00:00-02:00",
+      "projected_orders_8wks": 19501,
+      "var_cm_8wks": 1203053.87,
+      "store_cost_8wks": 1030400.0,
+      "net_cm_8wks": 172653.87,
+      "annualized_cm": 1122250.15,
+      "delta_vs_status_quo_8wks": 804167.3,
+      "cm_per_order": 8.85
+    },
+    {
+      "scenario": "S5: End free delivery + BLR & MUM + 00-02*",
+      "cities": "Bengaluru, Mumbai",
+      "hours_ist": "00:00-02:00",
+      "projected_orders_8wks": 12729,
+      "var_cm_8wks": 786000.08,
+      "store_cost_8wks": 515200.0,
+      "net_cm_8wks": 270800.08,
+      "annualized_cm": 1760200.53,
+      "delta_vs_status_quo_8wks": 902313.51,
+      "cm_per_order": 21.27
+    },
+    {
+      "scenario": "S6: End free delivery + BLR & MUM + 00-03*",
+      "cities": "Bengaluru, Mumbai",
+      "hours_ist": "00:00-03:00",
+      "projected_orders_8wks": 15898,
+      "var_cm_8wks": 982083.22,
+      "store_cost_8wks": 772800.0,
+      "net_cm_8wks": 209283.22,
+      "annualized_cm": 1360340.93,
+      "delta_vs_status_quo_8wks": 840796.65,
+      "cm_per_order": 13.16
+    },
+    {
+      "scenario": "S7: Shut down Night Owl completely",
+      "cities": "None",
+      "hours_ist": "\u2014",
+      "projected_orders_8wks": 0,
+      "var_cm_8wks": 0.0,
+      "store_cost_8wks": 0.0,
+      "net_cm_8wks": 0.0,
+      "annualized_cm": 0.0,
+      "delta_vs_status_quo_8wks": 631513.43,
+      "cm_per_order": 0.0
+    }
+  ],
+  "city_counterfactual_25fee": [
+    {
+      "city": "Bengaluru",
+      "ctrl_orders": 4731,
+      "projected_orders_100pct": 9506,
+      "orders_per_store_night": 42.4,
+      "breakeven_orders_per_sn": 37.2,
+      "var_cm_per_order_25fee": 61.83,
+      "fixed_store_cost": 515200.0,
+      "projected_cm_8wks": 72584.94,
+      "projected_cm_per_order": 7.64
+    },
+    {
+      "city": "Mumbai",
+      "ctrl_orders": 4067,
+      "projected_orders_100pct": 8172,
+      "orders_per_store_night": 36.5,
+      "breakeven_orders_per_sn": 37.1,
+      "var_cm_per_order_25fee": 61.93,
+      "fixed_store_cost": 515200.0,
+      "projected_cm_8wks": -9080.41,
+      "projected_cm_per_order": -1.11
+    },
+    {
+      "city": "Gurugram",
+      "ctrl_orders": 2385,
+      "projected_orders_100pct": 4792,
+      "orders_per_store_night": 21.4,
+      "breakeven_orders_per_sn": 37.7,
+      "var_cm_per_order_25fee": 61.08,
+      "fixed_store_cost": 515200.0,
+      "projected_cm_8wks": -222489.8,
+      "projected_cm_per_order": -46.43
+    },
+    {
+      "city": "Hyderabad",
+      "ctrl_orders": 2406,
+      "projected_orders_100pct": 4835,
+      "orders_per_store_night": 21.6,
+      "breakeven_orders_per_sn": 36.3,
+      "var_cm_per_order_25fee": 63.28,
+      "fixed_store_cost": 515200.0,
+      "projected_cm_8wks": -209280.25,
+      "projected_cm_per_order": -43.29
+    }
+  ],
+  "hourly_counterfactual_25fee": [
+    {
+      "hour_ist": 0,
+      "projected_orders": 11413,
+      "var_cm_per_order": 61.55,
+      "fixed_cost_even_hr": 515200.0,
+      "projected_cm_8wks": 187317.14,
+      "projected_cm_per_order": 16.41
+    },
+    {
+      "hour_ist": 1,
+      "projected_orders": 8088,
+      "var_cm_per_order": 61.89,
+      "fixed_cost_even_hr": 515200.0,
+      "projected_cm_8wks": -14663.27,
+      "projected_cm_per_order": -1.81
+    },
+    {
+      "hour_ist": 2,
+      "projected_orders": 5044,
+      "var_cm_per_order": 62.17,
+      "fixed_cost_even_hr": 515200.0,
+      "projected_cm_8wks": -201642.76,
+      "projected_cm_per_order": -39.98
+    },
+    {
+      "hour_ist": 3,
+      "projected_orders": 2761,
+      "var_cm_per_order": 63.72,
+      "fixed_cost_even_hr": 515200.0,
+      "projected_cm_8wks": -339276.63,
+      "projected_cm_per_order": -122.89
+    }
+  ]
+}

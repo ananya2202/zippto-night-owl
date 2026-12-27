@@ -1,0 +1,9 @@
+scenario,cities,hours_ist,projected_orders_8wks,var_cm_8wks,store_cost_8wks,net_cm_8wks,annualized_cm,delta_vs_status_quo_8wks,cm_per_order
+"S0: Status Quo (50% free delivery, 4 cities, 00-04)",All 4,00:00-04:00,29343,1429286.57,2060800.0,-631513.43,-4104837.29,0.0,-21.52
+"S1: End free delivery (4 cities, 00-04)","Bengaluru, Mumbai, Gurugram, Hyderabad",00:00-04:00,27305,1692534.47,2060800.0,-368265.53,-2393725.92,263247.9,-13.49
+S2: End free delivery + BLR & MUM only (00-04),"Bengaluru, Mumbai",00:00-04:00,17678,1093904.53,1030400.0,63504.53,412779.43,695017.96,3.59
+S3: End free delivery + 00-03 only (4 cities)*,"Bengaluru, Mumbai, Gurugram, Hyderabad",00:00-03:00,24545,1516611.11,1545600.0,-28988.89,-188427.79,602524.54,-1.18
+S4: End free delivery + 00-02 only (4 cities)*,"Bengaluru, Mumbai, Gurugram, Hyderabad",00:00-02:00,19501,1203053.87,1030400.0,172653.87,1122250.15,804167.3,8.85
+S5: End free delivery + BLR & MUM + 00-02*,"Bengaluru, Mumbai",00:00-02:00,12729,786000.08,515200.0,270800.08,1760200.53,902313.51,21.27
+S6: End free delivery + BLR & MUM + 00-03*,"Bengaluru, Mumbai",00:00-03:00,15898,982083.22,772800.0,209283.22,1360340.93,840796.65,13.16
+S7: Shut down Night Owl completely,,—,0,0.0,0.0,0.0,0.0,631513.43,0.0

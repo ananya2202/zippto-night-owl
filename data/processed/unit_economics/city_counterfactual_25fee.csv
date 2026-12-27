@@ -1,0 +1,5 @@
+city,ctrl_orders,projected_orders_100pct,orders_per_store_night,breakeven_orders_per_sn,var_cm_per_order_25fee,fixed_store_cost,projected_cm_8wks,projected_cm_per_order
+Bengaluru,4731,9506,42.4,37.2,61.83,515200.0,72584.94,7.64
+Mumbai,4067,8172,36.5,37.1,61.93,515200.0,-9080.41,-1.11
+Gurugram,2385,4792,21.4,37.7,61.08,515200.0,-222489.8,-46.43
+Hyderabad,2406,4835,21.6,36.3,63.28,515200.0,-209280.25,-43.29
